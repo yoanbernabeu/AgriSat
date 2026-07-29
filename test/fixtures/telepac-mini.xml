@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<producteurs xmlns:gml="http://www.opengis.net/gml" campagne="2026">
+  <producteur numero-pacage="089123456">
+    <identification>
+      <!-- Données personnelles : NE DOIVENT JAMAIS être extraites (RGPD) -->
+      <nom>DUPONT</nom>
+      <prenom>Jean</prenom>
+      <email>jean.dupont@exemple.fr</email>
+      <telephone>0601020304</telephone>
+    </identification>
+    <rpg>
+      <ilots>
+        <ilot numero-ilot="1">
+          <commune>89100</commune>
+          <geometrie>
+            <gml:Polygon srsName="urn:ogc:def:crs:EPSG::2154">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>720950 6787950 721900 6787950 721900 6788350 720950 6788350 720950 6787950</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+          <parcelles>
+            <parcelle numero-parcelle="1">
+              <descriptif>
+                <culture-principale>
+                  <code-culture>BTH</code-culture>
+                  <precision/>
+                </culture-principale>
+                <surface-graphique>12,03</surface-graphique>
+              </descriptif>
+              <geometrie>
+                <gml:Polygon srsName="urn:ogc:def:crs:EPSG::2154">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>721000 6788000 721400 6788000 721400 6788300 721000 6788300 721000 6788000</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </geometrie>
+            </parcelle>
+            <!-- Parcelle en GML 2 (outerBoundaryIs + coordinates), sans fermeture explicite -->
+            <parcelle numero-parcelle="2">
+              <descriptif>
+                <culture-principale>
+                  <code-culture>pph</code-culture>
+                </culture-principale>
+              </descriptif>
+              <geometrie>
+                <gml:Polygon srsName="EPSG:2154">
+                  <gml:outerBoundaryIs>
+                    <gml:LinearRing>
+                      <gml:coordinates>721450,6788000 721850,6788000 721850,6788200 721450,6788200</gml:coordinates>
+                    </gml:LinearRing>
+                  </gml:outerBoundaryIs>
+                </gml:Polygon>
+              </geometrie>
+            </parcelle>
+            <!-- Parcelle invalide : contour en nœud papillon (auto-intersection) -->
+            <parcelle numero-parcelle="3">
+              <descriptif>
+                <culture-principale>
+                  <code-culture>MIS</code-culture>
+                </culture-principale>
+              </descriptif>
+              <geometrie>
+                <gml:Polygon srsName="urn:ogc:def:crs:EPSG::2154">
+                  <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList>720000 6787000 720200 6787200 720200 6787000 720000 6787200 720000 6787000</gml:posList>
+                    </gml:LinearRing>
+                  </gml:exterior>
+                </gml:Polygon>
+              </geometrie>
+            </parcelle>
+          </parcelles>
+        </ilot>
+      </ilots>
+    </rpg>
+  </producteur>
+</producteurs>

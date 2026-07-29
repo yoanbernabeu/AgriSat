@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fichier d'EXEMPLE au format « export dossier complet » télépac (fictif).
+     Exploitation fictive de polyculture dans l'Yonne (89), près de Sens.
+     Les données personnelles ci-dessous sont factices et servent à vérifier
+     qu'elles ne sont JAMAIS extraites par l'application. -->
+<producteurs xmlns:gml="http://www.opengis.net/gml" campagne="2026">
+  <producteur numero-pacage="089123456">
+    <identification>
+      <nom>MARTIN</nom>
+      <prenom>Claire</prenom>
+      <email>claire.martin@exemple.fr</email>
+      <telephone>0611223344</telephone>
+    </identification>
+    <rpg>
+      <ilots>
+        <ilot numero-ilot="1">
+          <commune>89100</commune>
+          <geometrie>
+            <gml:Polygon srsName="urn:ogc:def:crs:EPSG::2154">
+              <gml:exterior><gml:LinearRing>
+                <gml:posList>723450 6787150 724400 6787150 724400 6787550 723450 6787550 723450 6787150</gml:posList>
+              </gml:LinearRing></gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+          <parcelles>
+            <parcelle numero-parcelle="1">
+              <descriptif>
+                <culture-principale><code-culture>BTH</code-culture></culture-principale>
+                <surface-graphique>12,03</surface-graphique>
+              </descriptif>
+              <geometrie>
+                <gml:Polygon srsName="urn:ogc:def:crs:EPSG::2154">
+                  <gml:exterior><gml:LinearRing>
+                    <gml:posList>723500 6787200 723900 6787200 723900 6787500 723500 6787500 723500 6787200</gml:posList>
+                  </gml:LinearRing></gml:exterior>
+                </gml:Polygon>
+              </geometrie>
+            </parcelle>
+            <parcelle numero-parcelle="2">
+              <descriptif>
+                <culture-principale><code-culture>CZH</code-culture></culture-principale>
+                <surface-graphique>8,00</surface-graphique>
+              </descriptif>
+              <geometrie>
+                <gml:Polygon srsName="urn:ogc:def:crs:EPSG::2154">
+                  <gml:exterior><gml:LinearRing>
+                    <gml:posList>723950 6787200 724350 6787200 724350 6787400 723950 6787400 723950 6787200</gml:posList>
+                  </gml:LinearRing></gml:exterior>
+                </gml:Polygon>
+              </geometrie>
+            </parcelle>
+          </parcelles>
+        </ilot>
+        <ilot numero-ilot="2">
+          <commune>89100</commune>
+          <geometrie>
+            <gml:Polygon srsName="urn:ogc:def:crs:EPSG::2154">
+              <gml:exterior><gml:LinearRing>
+                <gml:posList>722950 6786950 723300 6786950 723300 6787250 722950 6787250 722950 6786950</gml:posList>
+              </gml:LinearRing></gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+          <parcelles>
+            <parcelle numero-parcelle="1">
+              <descriptif>
+                <culture-principale><code-culture>PPH</code-culture></culture-principale>
+                <surface-graphique>5,12</surface-graphique>
+              </descriptif>
+              <geometrie>
+                <gml:Polygon srsName="urn:ogc:def:crs:EPSG::2154">
+                  <gml:exterior><gml:LinearRing>
+                    <gml:posList>723000 6787000 723250 6787000 723250 6787200 723000 6787200 723000 6787000</gml:posList>
+                  </gml:LinearRing></gml:exterior>
+                </gml:Polygon>
+              </geometrie>
+            </parcelle>
+          </parcelles>
+        </ilot>
+        <ilot numero-ilot="3">
+          <commune>89100</commune>
+          <geometrie>
+            <gml:Polygon srsName="urn:ogc:def:crs:EPSG::2154">
+              <gml:exterior><gml:LinearRing>
+                <gml:posList>723450 6786650 724050 6786650 724050 6786950 723450 6786950 723450 6786650</gml:posList>
+              </gml:LinearRing></gml:exterior>
+            </gml:Polygon>
+          </geometrie>
+          <parcelles>
+            <parcelle numero-parcelle="1">
+              <descriptif>
+                <culture-principale><code-culture>BTH</code-culture></culture-principale>
+                <surface-graphique>10,00</surface-graphique>
+              </descriptif>
+              <geometrie>
+                <gml:Polygon srsName="urn:ogc:def:crs:EPSG::2154">
+                  <gml:exterior><gml:LinearRing>
+                    <gml:posList>723500 6786700 724000 6786700 724000 6786900 723500 6786900 723500 6786700</gml:posList>
+                  </gml:LinearRing></gml:exterior>
+                </gml:Polygon>
+              </geometrie>
+            </parcelle>
+          </parcelles>
+        </ilot>
+      </ilots>
+    </rpg>
+  </producteur>
+</producteurs>

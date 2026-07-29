@@ -1,0 +1,26 @@
+# Dépendances
+node_modules/
+
+# Secrets — jamais versionnés
+.env
+.env.local
+worker/.dev.vars
+worker/.dev.vars.*
+
+# Cloudflare Workers
+.wrangler/
+worker/.wrangler/
+
+# Artefacts de build (le workflow Pages assemble dist/ dans le runner)
+dist/
+
+# Document de travail interne, non publié
+PRD.md
+
+# Divers
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+coverage/

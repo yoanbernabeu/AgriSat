@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriSat — du dossier PAC aux indices de végétation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Archivo:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⟡</span>
+      <span class="brand-name">AgriSat</span>
+      <span class="brand-tag">POC</span>
+    </div>
+    <p class="tagline">Dossier PAC&nbsp;→&nbsp;Sentinel-2&nbsp;→&nbsp;indices de végétation</p>
+    <span id="mode-badge" class="mode-badge" hidden></span>
+  </header>
+
+  <main>
+    <!-- ÉTAPE 1 : import du fichier télépac -->
+    <section id="hero">
+      <h1>De mon dossier PAC<br><em>à mes indices de végétation</em></h1>
+      <p class="lede">
+        Déposez votre export télépac : vos parcelles s'affichent sur la carte, et pour chacune,
+        le satellite Sentinel-2 raconte la saison — vigueur, hétérogénéité, ruptures.
+        <strong>Aucune saisie de parcellaire.</strong>
+      </p>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button"
+           aria-label="Déposer le fichier télépac">
+        <div class="dz-inner">
+          <span class="dz-icon" aria-hidden="true">⇣</span>
+          <p class="dz-title">Glissez votre fichier télépac ici</p>
+          <p class="dz-hint">Export « dossier complet (XML) » — <span class="mono">Dossier-PAC-AAAA_dossier_….xml</span></p>
+          <button id="btn-browse" type="button" class="btn">Choisir un fichier</button>
+          <input id="file-input" type="file" accept=".xml,text/xml" hidden>
+        </div>
+      </div>
+      <p class="demo-line">
+        Pas de fichier sous la main ?
+        <a href="#" id="btn-demo">Essayer avec une exploitation d'exemple (Yonne)</a>
+      </p>
+      <p class="privacy-note">
+        Confidentialité : seuls les <strong>contours de parcelles</strong> et les <strong>codes culture</strong>
+        sont lus. Nom, coordonnées et autres données personnelles du fichier ne sont ni extraits, ni stockés —
+        tout le traitement est éphémère, en mémoire.
+      </p>
+      <div id="import-error" class="error-box" hidden></div>
+      <div id="import-progress" class="progress-line" hidden>Analyse du fichier…</div>
+    </section>
+
+    <!-- ÉTAPE 2 : tableau de bord post-campagne -->
+    <section id="workspace" hidden>
+      <aside id="sidebar">
+        <div class="side-head">
+          <h2>Parcellaire</h2>
+          <p id="resume" class="resume mono"></p>
+        </div>
+        <ul id="liste-parcelles" class="liste-parcelles"></ul>
+        <div id="ignorees" class="ignorees" hidden></div>
+        <button id="btn-reset" type="button" class="btn btn-ghost">↺ Charger un autre dossier</button>
+        <p class="side-footer">
+          Données <strong>Copernicus Sentinel-2</strong> (UE) — dates réelles d'acquisition,
+          jamais du « temps réel ». Aucune persistance : fermez l'onglet, tout disparaît.
+        </p>
+      </aside>
+
+      <div class="map-wrap">
+        <div id="map" aria-label="Carte des parcelles"></div>
+        <label class="overlay-toggle" title="Superpose l'image satellite de la date choisie (sélecteur « Image du » ou clic sur la courbe) sur la parcelle">
+          <input type="checkbox" id="toggle-overlay" checked>
+          <span id="overlay-libelle">Satellite sur la carte</span>
+        </label>
+      </div>
+
+      <div id="detail-vide" class="detail detail-vide">
+        <p>← Sélectionnez une parcelle (liste ou carte) pour afficher son analyse de campagne.</p>
+      </div>
+
+      <section id="detail" class="detail" hidden>
+        <header class="detail-head">
+          <div class="detail-id">
+            <h2 id="detail-titre">Parcelle</h2>
+            <span id="chip-culture" class="chip chip-culture"></span>
+            <span id="chip-surface" class="chip mono"></span>
+            <span id="badge-alerte" class="chip chip-alerte" hidden></span>
+            <button id="btn-aide" type="button" class="btn-aide" title="Comment lire ces données ?">?</button>
+          </div>
+          <div class="controls">
+            <label>Du <input type="date" id="date-from" class="mono"></label>
+            <label>au <input type="date" id="date-to" class="mono"></label>
+            <button id="btn-refresh" type="button" class="btn btn-small">Actualiser</button>
+            <label class="slider-label">
+              Seuil nuages <output id="seuil-out" class="mono">20&nbsp;%</output>
+              <input type="range" id="seuil-nuages" min="0" max="80" step="5" value="20">
+            </label>
+          </div>
+          <p id="rotation" class="obs-line rotation"></p>
+        </header>
+
+        <div id="detail-error" class="error-box" hidden></div>
+
+        <figure class="panel panel-chart">
+          <figcaption>
+            <h3>Vigueur végétative — NDVI moyen</h3>
+            <p id="derniere-obs" class="obs-line"></p>
+            <p id="lecture" class="obs-line lecture"></p>
+          </figcaption>
+          <div class="chart-wrap">
+            <canvas id="chart-ndvi" role="img" aria-label="Courbe temporelle du NDVI"></canvas>
+            <div id="chart-loading" class="loading" hidden><span class="spin"></span> Interrogation du satellite…</div>
+          </div>
+          <p class="astuce">Cliquez un point pour afficher l'image satellite de ce jour-là. <span id="pairs-etat" hidden></span></p>
+        </figure>
+
+        <figure class="panel panel-plaine">
+          <figcaption>
+            <div class="plaine-titre">
+              <h3>Tour de plaine</h3>
+              <div class="mode-image" role="group" aria-label="Type d'image">
+                <button id="mode-ndvi" type="button" class="seg actif">NDVI</button>
+                <button id="mode-photo" type="button" class="seg">Photo</button>
+              </div>
+            </div>
+            <label class="plaine-choix">Image du
+              <select id="plaine-date-select" class="mono" aria-label="Choisir la date de l'image satellite"></select>
+            </label>
+            <p id="plaine-info" class="obs-line"></p>
+          </figcaption>
+          <div class="plaine-wrap">
+            <img id="img-plaine" alt="Image satellite de la parcelle" hidden>
+            <div id="plaine-loading" class="loading" hidden><span class="spin"></span> Génération de l'image…</div>
+            <p id="plaine-vide" class="obs-line" hidden>Aucune image exploitable sur la période.</p>
+          </div>
+          <div class="legende" id="legende-ndvi">
+            <span>faible</span>
+            <span class="ramp" aria-hidden="true"></span>
+            <span>forte&nbsp;vigueur</span>
+            <span class="cloud-chip"><i></i> nuage</span>
+          </div>
+          <p class="legende" id="legende-photo" hidden>
+            Couleurs naturelles — pixels de 10 m, parcelle en pointillés.
+          </p>
+        </figure>
+
+        <figure class="panel panel-meteo">
+          <figcaption>
+            <h3>Météo locale de la parcelle</h3>
+            <p id="meteo-info" class="obs-line"></p>
+          </figcaption>
+          <div class="meteo-grille">
+            <div class="meteo-chart">
+              <h4>Températures <span class="mono">°C</span> — <i class="pastille" style="background:#c4641d"></i> max · <i class="pastille" style="background:#3a6ea5"></i> min</h4>
+              <div class="mini-wrap"><canvas id="chart-temp"></canvas></div>
+            </div>
+            <div class="meteo-chart">
+              <h4>Précipitations <span class="mono">mm/jour</span></h4>
+              <div class="mini-wrap"><canvas id="chart-pluie"></canvas></div>
+            </div>
+            <div class="meteo-chart">
+              <h4>Vent maximal <span class="mono">km/h</span></h4>
+              <div class="mini-wrap"><canvas id="chart-vent"></canvas></div>
+            </div>
+            <div class="meteo-chart">
+              <h4>Bilan hydrique <span class="mono">mm</span> — pluie − ET0, 30 j</h4>
+              <div class="mini-wrap"><canvas id="chart-bilan"></canvas></div>
+            </div>
+            <div id="meteo-loading" class="loading" hidden><span class="spin"></span> Récupération de la météo…</div>
+          </div>
+        </figure>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Données satellite : <strong>Copernicus Sentinel-2</strong> (UE) — les dates affichées sont les dates
+      réelles d'acquisition, jamais du « temps réel ». Démonstrateur sans persistance : fermez l'onglet,
+      tout disparaît.
+    </p>
+  </footer>
+
+  <dialog id="dialog-aide">
+    <h2 class="aide-titre">Comment lire ces données ?</h2>
+    <div class="aide-corps">
+      <p>
+        <strong>Le NDVI</strong> mesure l'activité de la végétation à partir des bandes rouge et
+        proche-infrarouge de Sentinel-2 (pixels de 10 m, moyennés sur votre parcelle).
+        Il va de 0 à 1 — quelques repères :
+      </p>
+      <ul class="reperes">
+        <li><b>&lt; 0,2</b> — sol nu, semis récent ou végétation morte</li>
+        <li><b>0,2 – 0,4</b> — levée, couvert clairsemé, repousse</li>
+        <li><b>0,4 – 0,6</b> — végétation en croissance active</li>
+        <li><b>0,6 – 0,8</b> — couvert dense, pleine végétation</li>
+        <li><b>&gt; 0,8</b> — couvert très dense : l'indice <em>sature</em>, les écarts deviennent peu significatifs</li>
+      </ul>
+      <p>
+        <strong>La courbe</strong> raconte la saison : montée = croissance ; plateau = pleine
+        végétation ; descente progressive = maturation puis sénescence (jaunissement).
+        Une <b>chute brutale</b> entre deux dates mérite un passage au champ : récolte ou fauche
+        si elle était prévue, sinon dégât possible (gibier, verse, excès d'eau, foyer de maladie).
+        Les <b>croix grises</b> sont des passages du satellite trop nuageux, écartés du calcul.
+        Les <b>pointillés bleus</b> sont la moyenne de vos autres parcelles de même culture :
+        une parcelle nettement en dessous mérite attention.
+      </p>
+      <p>
+        <strong>La vue « tour de plaine »</strong> montre la variabilité <em>à l'intérieur</em> de la
+        parcelle : vert = zones vigoureuses, jaune-orange = intermédiaires, rouge = zones faibles
+        (sol nu, zone séchante, dégât localisé), gris = nuages. Des écarts marqués qui persistent
+        d'une date à l'autre dessinent les zones de potentiel de la parcelle.
+        Le bouton <b>« Photo »</b> affiche la même acquisition en couleurs naturelles — pratique
+        pour reconnaître ce qu'on regarde — mais à 10 m par pixel, elle est volontairement moins
+        fine que la photo aérienne du fond de carte, qui elle date de plusieurs années.
+      </p>
+      <p>
+        <strong>La météo</strong> est calculée au centre de la parcelle (maille ~1 km, Open-Meteo).
+        Le <b>bilan hydrique</b> (pluie − évapotranspiration, cumulé sur 30 jours) explique la
+        plupart des décrochages estivaux : ambre = déficit, bleu = excédent.
+        La <b>rotation</b> provient du RPG public anonymisé (IGN), publié environ 18 mois après
+        chaque campagne.
+      </p>
+      <p class="aide-note">
+        Le satellite repasse tous les 2 à 5 jours, mais seules les images sans nuages sont
+        exploitables : la donnée la plus récente peut dater d'une à deux semaines. Enfin, une valeur
+        s'interprète selon la culture et le stade — comparez une parcelle à sa propre histoire et à
+        vos autres parcelles plutôt qu'à un seuil absolu.
+      </p>
+    </div>
+    <button id="btn-aide-fermer" type="button" class="btn btn-small">Fermer</button>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

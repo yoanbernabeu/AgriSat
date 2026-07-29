@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agrisat-api",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-15",
+
+  // nodejs_compat : les modules partagés (src/) utilisent Buffer, et surtout
+  // process.env — que Cloudflare peuple à partir des variables et des secrets
+  // du Worker. Les fichiers src/* tournent donc sans adaptation.
+  "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env"],
+
+  "workers_dev": true,
+  "observability": { "enabled": true },
+
+  "vars": {
+    // Origines autorisées à appeler l'API (CORS), séparées par des virgules.
+    // À adapter si le site est publié sur un domaine personnalisé.
+    "ALLOWED_ORIGINS": "https://yoanbernabeu.github.io",
+    "SATELLITE_PROVIDER": "cdse"
+  }
+
+  // Secrets — jamais dans ce fichier, à créer une fois via :
+  //   npx wrangler secret put SH_CLIENT_ID
+  //   npx wrangler secret put SH_CLIENT_SECRET
+  // En leur absence, l'API bascule automatiquement en mode simulé.
+}

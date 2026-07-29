@@ -1,0 +1,69 @@
+name: Déploiement GitHub Pages
+
+# Publie le front statique. L'API vit dans un Worker Cloudflare séparé
+# (worker/), déployé à la main via `npm run worker:deploy` : c'est lui qui
+# détient les identifiants satellite.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'examples/**'
+      - 'src/telepac/**'
+      - 'src/geo/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un seul déploiement à la fois ; on laisse finir celui en cours.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assembler le site
+        env:
+          # Variable de dépôt (Settings → Secrets and variables → Actions →
+          # Variables) : URL du Worker, ex. https://agrisat-api.xxx.workers.dev
+          API_BASE: ${{ vars.API_BASE }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/lib
+          cp -R public/. dist/
+          cp -R examples dist/examples
+          # modules partagés analysant le dossier PAC dans le navigateur :
+          # même arborescence qu'en développement (server.js sert /lib depuis src/)
+          cp -R src/telepac dist/lib/telepac
+          cp -R src/geo dist/lib/geo
+
+          if [ -z "${API_BASE}" ]; then
+            echo "::error::La variable de dépôt API_BASE est vide — le site ne saurait pas où joindre l'API."
+            exit 1
+          fi
+          printf 'window.AGRISAT_API_BASE = %s;\n' "'${API_BASE}'" > dist/config.js
+          echo "API_BASE = ${API_BASE}"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
